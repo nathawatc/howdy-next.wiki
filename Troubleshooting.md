@@ -1065,7 +1065,7 @@ If the command fails because the configuration is invalid, fix the reported conf
 
 ## See Also
 
-- [[Getting Started]]
+- [[Home]]
 - [[Configuration]]
 - [[PAM Integration]]
 - [[Polkit 127 compatibility]]
