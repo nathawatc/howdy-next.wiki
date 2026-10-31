@@ -11,11 +11,11 @@ Choose either a stable release or the development branch.
 
 ### Stable Release
 
-Open the [Howdy Next Releases](https://codeberg.org/nathawat/howdy-next/releases) page and copy the
+Open the [Howdy Next Releases](https://github.com/nathawatc/howdy-next/releases) page and copy the
 latest release tag, then use it as the Git ref:
 
 ```nix
-howdy-next.url = "git+https://codeberg.org/nathawat/howdy-next?ref=refs/tags/<RELEASE_TAG>";
+howdy-next.url = "git+https://github.com/nathawatc/howdy-next?ref=refs/tags/<RELEASE_TAG>";
 ```
 
 Nix does not automatically choose the newest versioned Git tag. To upgrade to a newer stable
@@ -26,7 +26,7 @@ release, change the tag and update the input.
 To follow the repository default branch instead:
 
 ```nix
-howdy-next.url = "git+https://codeberg.org/nathawat/howdy-next";
+howdy-next.url = "git+https://github.com/nathawatc/howdy-next";
 ```
 
 With no explicit `ref`, the lock file pins the current repository `HEAD` until the input is updated.
@@ -236,7 +236,7 @@ See [[Troubleshooting]] for camera, recognition, permission, PAM, and advanced t
 ## Update Howdy Next
 
 For a stable installation, check the
-[Howdy Next Releases](https://codeberg.org/nathawat/howdy-next/releases) page and replace the tag in
+[Howdy Next Releases](https://github.com/nathawatc/howdy-next/releases) page and replace the tag in
 `howdy-next.url` when a newer release is available.
 
 For the development input, updating moves the lock file to the current repository `HEAD`.
