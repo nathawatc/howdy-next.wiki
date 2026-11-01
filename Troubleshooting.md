@@ -991,6 +991,54 @@ sudo howdy test
 
 </details>
 
+<details>
+<summary><h3>AUR and packaging issues</h3></summary>
+
+### Checksum Mismatch on `howdy-next`
+
+Caused by an outdated source tarball cached by the AUR helper after the repository migrated to GitHub.
+
+Clear the helper cache and rebuild:
+
+**yay:**
+
+```bash
+rm -rf ~/.cache/yay/howdy-next
+yay -S howdy-next
+```
+
+**paru:**
+
+```bash
+rm -rf ~/.cache/paru/clone/howdy-next
+paru -S howdy-next
+```
+
+### Stale VCS Clone or Exit Status 17 on `howdy-next-git`
+
+```text
+ERROR: ... is not a clone of https://github.com/nathawatc/howdy-next.git
+makepkg context: exit status 17
+```
+
+The `makepkg` safety check fails because the cached clone still points to the old Codeberg remote. Remove the stale clone:
+
+**yay:**
+
+```bash
+rm -rf ~/.cache/yay/howdy-next-git
+yay -S howdy-next-git
+```
+
+**paru:**
+
+```bash
+rm -rf ~/.cache/paru/clone/howdy-next-git
+paru -S howdy-next-git
+```
+
+</details>
+
 ## Advanced Tracing
 
 Use `strace` only when the journal does not show enough information to identify a failure.
