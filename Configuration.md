@@ -2,71 +2,39 @@
 >
 > NixOS users should see [[NixOS]] for NixOS-specific setup.
 
-Howdy Next stores its main configuration in:
-
-```text
-/etc/howdy/config.ini
-```
-
-Use the CLI editor:
+Howdy Next stores its configuration in `/etc/howdy/config.ini`. For the complete list of sections,
+options, defaults, and valid ranges, read the manual:
 
 ```bash
-sudo howdy config
+man howdy.ini
 ```
+
+Edit settings with `sudo howdy config` (or `sudo howdy set KEY VALUE`; see `man howdy`).
 
 > [!WARNING]
 >
-> Prefer `sudo howdy config` over editing `config.ini` directly. If a manually edited configuration
-> is rejected, see [[Troubleshooting]].
+> Prefer `sudo howdy config` over editing `/etc/howdy/config.ini` directly so file ownership and
+> permissions stay intact. If a manual edit is rejected, see [[Troubleshooting]].
 
 ## Recommended Tuning Flow
 
-1. Select the correct camera with `sudo howdy config`.
-
-Use a stable `/dev/v4l/by-id/*` or `/dev/v4l/by-path/*` path when possible.
-
-2. Test recognition:
+1. Set `[video] device_path` to a stable `/dev/v4l/by-id/*` or `/dev/v4l/by-path/*` camera path.
+2. Test recognition outside PAM:
 
 ```bash
 sudo howdy test
 ```
 
-3. If the camera opens but recognition fails, adjust preprocessing first:
+3. If the camera opens but detection fails, tune preprocessing first (`clahe_enabled`,
+   `clahe_clip_limit`, `dark_threshold`) and re-test.
+4. If face detection is still weak on difficult frames, lower `yunet_score_threshold` slightly
+   (lower values can increase false detections).
+5. If detection works but matching fails or false-matches, adjust `sface_threshold` (higher values
+   are stricter for `cosine`; see `man howdy.ini` for metric-specific ranges).
+6. Only enable PAM once `sudo howdy test` works reliably.
 
-```ini
-clahe_enabled
-clahe_clip_limit
-dark_threshold
-```
+## See Also
 
-4. Test again with `sudo howdy test`.
-
-5. If face detection is still weak, adjust:
-
-```ini
-yunet_score_threshold
-```
-
-Lower values may detect more difficult frames, but can increase false detections.
-
-6. If detection works but matching fails, adjust:
-
-```ini
-sface_threshold
-```
-
-Lowering the threshold makes matching easier but less strict. Raising it reduces false positives but
-can make recognition fail more often.
-
-7. Only enable PAM integration after command-line recognition works reliably.
-
-See [[PAM Integration]].
-
-## Other Configuration Options
-
-For the complete configuration reference, including defaults, valid values, and option descriptions,
-see `howdy.ini(5)`:
-
-```bash
-man howdy.ini
-```
+- [[PAM Integration]]
+- [[Lock Screens]]
+- [[Troubleshooting]]

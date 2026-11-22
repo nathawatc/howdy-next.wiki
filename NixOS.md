@@ -1,45 +1,31 @@
-Howdy Next includes a flake and NixOS module for installation and system integration.
+Howdy Next provides a flake and NixOS module for `x86_64-linux` and `aarch64-linux`.
 
 > [!IMPORTANT]
 >
-> The module installs and prepares Howdy Next, but it does not enable `pam_howdy.so` for individual
-> PAM services. Add only the PAM services you want to use.
+> Enabling the NixOS module installs and prepares Howdy Next, but does **not** edit any PAM
+> services. Add `pam_howdy.so` only to the PAM services you want.
 
-## Add the Flake Input
+## Flake Input
 
-Choose either a stable release or the development branch.
-
-### Stable Release
-
-Open the [Howdy Next Releases](https://github.com/nathawatc/howdy-next/releases) page and copy the
-latest release tag, then use it as the Git ref:
+Choose either a pinned release tag from
+[Releases](https://github.com/nathawatc/howdy-next/releases) or the default branch (`HEAD`):
 
 ```nix
+# Stable release (update the tag manually when upgrading)
 howdy-next.url = "git+https://github.com/nathawatc/howdy-next?ref=refs/tags/<RELEASE_TAG>";
-```
 
-Nix does not automatically choose the newest versioned Git tag. To upgrade to a newer stable
-release, change the tag and update the input.
-
-### Development Branch
-
-To follow the repository default branch instead:
-
-```nix
+# Or follow the default branch
 howdy-next.url = "git+https://github.com/nathawatc/howdy-next";
 ```
 
-With no explicit `ref`, the lock file pins the current repository `HEAD` until the input is updated.
-
-### Complete Example
-
-Add the selected input and import the module:
+<details>
+<summary><h3>Complete flake.nix example</h3></summary>
 
 ```nix
 {
   inputs.howdy-next.url = "SELECTED_HOWDY_NEXT_URL";
 
-  outputs = { self, nixpkgs, howdy-next, ... }@inputs: {
+  outputs = { self, nixpkgs, howdy-next, ... }: {
     nixosConfigurations.HOSTNAME = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
@@ -51,8 +37,7 @@ Add the selected input and import the module:
 }
 ```
 
-Replace `SELECTED_HOWDY_NEXT_URL`, `HOSTNAME`, and `system` with values for your system.
-Howdy Next exports packages for `x86_64-linux` and `aarch64-linux`.
+</details>
 
 Update the lock file after adding or changing the input:
 
@@ -60,9 +45,7 @@ Update the lock file after adding or changing the input:
 nix flake update howdy-next
 ```
 
-## Enable Howdy Next
-
-Enable the module:
+## Enable the Module
 
 ```nix
 {
@@ -70,69 +53,29 @@ Enable the module:
 }
 ```
 
-Rebuild:
+When enabled, the module automatically:
 
-```bash
-sudo nixos-rebuild switch --flake .#HOSTNAME
-```
+- Installs `howdy-next` into `environment.systemPackages`
+- Registers the setuid wrapper at `/run/wrappers/bin/howdy-auth-helper`
+- Applies the Polkit 127 device-access drop-in when `security.polkit.enable` is true
+- Provisions mutable state via `systemd.tmpfiles.rules` (`/etc/howdy`, `/etc/howdy/config.ini`,
+  `/var/lib/howdy/{models,user-models}`, `/var/log/howdy`)
 
-## First-Time Setup
+Rebuild, then complete the model download, camera config, enrollment, and `sudo howdy test` steps
+from Quickstart on [[Home]] (see `man howdy` and `man howdy.ini` for full options).
 
-Download the required models:
+## Declarative PAM
 
-```bash
-sudo howdy download-models
-```
-
-Configure the camera and recognition settings:
-
-```bash
-sudo howdy config
-```
-
-Use a stable `/dev/v4l/by-id/*` or `/dev/v4l/by-path/*` camera path when possible. For the complete
-configuration reference, use:
-
-```bash
-man howdy.ini
-```
-
-Add a face model:
-
-```bash
-sudo howdy add
-```
-
-Test recognition before enabling PAM:
-
-```bash
-sudo howdy test
-```
-
-Do not continue until command-line recognition works reliably.
-
-## Configure PAM
-
-NixOS generates `/etc/pam.d/*` declaratively. Configure Howdy through
-`security.pam.services.<service>.rules.auth` instead of editing generated PAM files directly.
+Configure PAM declaratively through `security.pam.services.<service>.rules.auth` rather than
+editing generated `/etc/pam.d/*` files. See `man pam_howdy` for `workaround=` behavior.
 
 > [!WARNING]
 >
-> NixOS currently marks the `security.pam.services.<name>.rules` interface as experimental. Keep
-> changes small, order new rules relative to existing rules, and keep a recovery path available.
+> NixOS marks `security.pam.services.<name>.rules` as experimental. Keep changes minimal, keep a
+> recovery path open, and never test a display manager or lock screen first.
 
-`pam_howdy.so` prompt-workaround behavior is documented in `pam_howdy(8)`:
-
-```bash
-man pam_howdy
-```
-
-The examples below use `native` for TTY-backed services and `native-input` for graphical services
-that need an input fallback.
-
-### Sudo
-
-Place Howdy before the normal Unix password rule:
+<details>
+<summary><h3>Sudo (workaround=native)</h3></summary>
 
 ```nix
 { config, ... }:
@@ -147,9 +90,10 @@ Place Howdy before the normal Unix password rule:
 }
 ```
 
-### Graphical Polkit Prompts
+</details>
 
-For graphical polkit prompts that need an input fallback:
+<details>
+<summary><h3>Graphical Polkit Prompts (workaround=native-input)</h3></summary>
 
 ```nix
 { config, ... }:
@@ -164,93 +108,35 @@ For graphical polkit prompts that need an input fallback:
 }
 ```
 
-The NixOS module applies the required polkit device-access compatibility when polkit is enabled.
+</details>
 
-### Other PAM Services
+For lock screens that collect a password before calling PAM (such as Waylock or Omarchy), order
+`pam_howdy.so` **after** `unix` instead of before it — see [[Lock Screens]] and
+[[PAM Integration]].
 
-For display managers, lock screens, or other PAM consumers, configure only the corresponding
-`security.pam.services.<service>` entry.
+## Testing, Rollback, and Updating
 
-Lock screens such as `waylock` that collect a password before invoking PAM require a password-first
-order rather than the Howdy-first order shown for `sudo`.
-
-For more detail on authentication ordering and workaround behavior, see [[PAM Integration]].
-
-## Test PAM Safely
-
-Rebuild after changing PAM configuration:
+Rebuild and test low-risk paths first:
 
 ```bash
 sudo nixos-rebuild switch --flake .#HOSTNAME
-```
-
-For `sudo`, invalidate cached credentials and test a low-risk command:
-
-```bash
-sudo -k
-sudo true
-```
-
-For graphical polkit authentication:
-
-```bash
+sudo -k && sudo true
 pkexec true
 ```
 
-Do not test a display-manager login or lock screen first. Keep a root shell or another recovery path
-available while changing PAM configuration.
-
-## Disable Authentication
-
-Disable Howdy without removing enrolled models:
-
-```bash
-sudo howdy disable 1
-```
-
-Enable it again with:
-
-```bash
-sudo howdy disable 0
-```
-
-To remove Howdy from a PAM service, remove its `rules.auth.howdy` declaration and rebuild NixOS.
-
-## Troubleshooting
-
-Start by testing outside PAM:
-
-```bash
-sudo howdy test
-```
-
-For PAM failures, inspect the generated service and journal:
+Inspect generated PAM rules and logs if authentication fails:
 
 ```bash
 cat /etc/pam.d/<service>
 journalctl -b -t pam_howdy --no-pager
 ```
 
-See [[Troubleshooting]] for camera, recognition, permission, PAM, and advanced tracing diagnostics.
+To temporarily disable Howdy without rebuilding, run `sudo howdy disable 1` (see `man howdy`). To
+upgrade, update the tag (if pinned), run `nix flake update howdy-next`, and rebuild.
 
-## Update Howdy Next
+## See Also
 
-For a stable installation, check the
-[Howdy Next Releases](https://github.com/nathawatc/howdy-next/releases) page and replace the tag in
-`howdy-next.url` when a newer release is available.
-
-For the development input, updating moves the lock file to the current repository `HEAD`.
-
-After either change:
-
-```bash
-nix flake update howdy-next
-sudo nixos-rebuild switch --flake .#HOSTNAME
-```
-
-## Security
-
-> [!WARNING]
->
-> Facial recognition is weaker than password authentication. Keep password authentication
-> available as a fallback and never use Howdy as the sole authentication method.
+- [[Home]]
+- [[PAM Integration]]
+- [[Lock Screens]]
+- [[Troubleshooting]]
