@@ -1,7 +1,7 @@
 [global]
+editorconfig = true
 disable = ["MD013", "MD033", "MD041"]
 extend-enable = ["MD060", "MD063"]
-respect-gitignore = true
 flavor = "gfm"
 
 [MD044]
