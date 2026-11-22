@@ -1,9 +1,7 @@
 > [!NOTE]
->
 > NixOS users should see [[NixOS]] for declarative PAM setup.
 
 > [!WARNING]
->
 > Incorrect PAM configuration can lock you out. Keep a root shell or TTY recovery path available
 > while testing a lock screen, and always keep password authentication enabled.
 

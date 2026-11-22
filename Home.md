@@ -1,5 +1,4 @@
 > [!NOTE]
->
 > NixOS users should see [[NixOS]] for NixOS-specific setup.
 
 Howdy Next is not a drop-in replacement for every legacy Howdy setup. If you are migrating from the
@@ -53,10 +52,8 @@ Reported working on `MacBookPro17,1` (Arch Linux ARM, Asahi kernel, `aarch64`, `
 - **Verified flows**: Enrollment, `sudo` (`workaround=native`), and the Omarchy lock screen (see
   [[Lock Screens]]).
 
-> [!WARNING]
->
-> RGB-only cameras have no IR emitter and offer no protection against photos or screens. Always
-> keep password fallback enabled.
+> **Warning:** RGB-only cameras have no IR emitter and offer no protection against photos or
+> screens. Always keep password fallback enabled.
 
 </details>
 
@@ -114,6 +111,5 @@ For model management (`list`, `remove`, `clear`, `-U USER`) and temporary disabl
 - [[Troubleshooting]] — symptom-driven diagnostics
 
 > [!WARNING]
->
 > Facial recognition is weaker than password authentication. Keep password authentication
 > available as a fallback and never use Howdy as the sole authentication method.

@@ -1,5 +1,4 @@
 > [!NOTE]
->
 > NixOS users should see [[NixOS]] — the NixOS module applies this compatibility drop-in
 > automatically when `security.polkit.enable` is set.
 >
@@ -27,7 +26,6 @@ sudo systemctl daemon-reload
 ```
 
 > [!WARNING]
->
 > Apply this drop-in only to `polkit-agent-helper@.service`; do not copy it to unrelated services.
 
 ## PAM Rule and Verification

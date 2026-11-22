@@ -1,9 +1,7 @@
 > [!NOTE]
->
 > NixOS users should see [[NixOS]] for NixOS-specific setup.
 
 > [!WARNING]
->
 > Incorrect PAM configuration can lock you out. Keep a root shell or another recovery path open
 > while editing PAM files, and keep password authentication available as a fallback.
 
@@ -22,7 +20,6 @@ For standard Arch Linux authentication flows, add `pam_howdy.so` to `/etc/pam.d/
 services that include the shared stack can use it.
 
 > [!IMPORTANT]
->
 > PAM stacks vary across package versions and local setups. Compare the snippet below with your
 > current `/etc/pam.d/system-auth` and adjust `[success=N ...]` jump counts to match your layout.
 
@@ -73,6 +70,5 @@ To temporarily disable Howdy without editing PAM files, run `sudo howdy disable 
 `0`; see `man howdy`). If PAM authentication fails, see [[Troubleshooting]].
 
 > [!WARNING]
->
 > Facial recognition is weaker than password authentication. Keep password authentication
 > available as a fallback and never use Howdy as the sole authentication method.

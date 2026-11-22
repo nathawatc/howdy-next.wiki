@@ -1,5 +1,4 @@
 > [!NOTE]
->
 > NixOS users should see [[NixOS]] for NixOS-specific setup.
 
 Howdy Next stores its configuration in `/etc/howdy/config.ini`. For the complete list of sections,
@@ -12,7 +11,6 @@ man howdy.ini
 Edit settings with `sudo howdy config` (or `sudo howdy set KEY VALUE`; see `man howdy`).
 
 > [!WARNING]
->
 > Prefer `sudo howdy config` over editing `/etc/howdy/config.ini` directly so file ownership and
 > permissions stay intact. If a manual edit is rejected, see [[Troubleshooting]].
 

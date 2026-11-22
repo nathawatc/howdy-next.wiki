@@ -1,7 +1,6 @@
 Howdy Next provides a flake and NixOS module for `x86_64-linux` and `aarch64-linux`.
 
 > [!IMPORTANT]
->
 > Enabling the NixOS module installs and prepares Howdy Next, but does **not** edit any PAM
 > services. Add `pam_howdy.so` only to the PAM services you want.
 
@@ -70,7 +69,6 @@ Configure PAM declaratively through `security.pam.services.<service>.rules.auth`
 editing generated `/etc/pam.d/*` files. See `man pam_howdy` for `workaround=` behavior.
 
 > [!WARNING]
->
 > NixOS marks `security.pam.services.<name>.rules` as experimental. Keep changes minimal, keep a
 > recovery path open, and never test a display manager or lock screen first.
 

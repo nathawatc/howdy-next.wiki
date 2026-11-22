@@ -1,5 +1,4 @@
 > [!NOTE]
->
 > NixOS users should see [[NixOS]]. For complete CLI flags, INI keys/ranges, and PAM `workaround=`
 > rules, consult `man howdy`, `man howdy.ini`, and `man pam_howdy`.
 
@@ -187,10 +186,8 @@ pgrep -af howdy
 sudo strace -f -p PID
 ```
 
-> [!WARNING]
->
-> Trace files may contain usernames, paths, and authentication context. Review and redact them
-> before sharing, and never share enrolled face models or snapshots.
+> **Warning:** Trace files may contain usernames, paths, and authentication context. Review and
+> redact them before sharing, and never share enrolled face models or snapshots.
 
 Remove traces when done:
 
