@@ -103,6 +103,7 @@ For model management (`list`, `remove`, `clear`, `-U USER`) and temporary disabl
 
 ## Wiki Pages
 
+- [[CMake Flags]] — CMake configure options and default paths
 - [[Configuration]] — camera and recognition tuning order
 - [[PAM Integration]] — shared PAM stack and graphical prompts
 - [[Lock Screens]] — per-locker PAM configs (Waylock, Omarchy)
